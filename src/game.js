@@ -26,7 +26,7 @@ let merryChoice = typeof saved.christmas === "boolean" ? saved.christmas : null;
 
 // In October the captain dresses up, everyone wears a costume, bats come out, and the journey goes on
 // to the spooky sea. From 12 November to Twelfth Night it's Santa hats, snow, presents and the Christmas
-// sea. The switches on the title screen turn either on or off on any day (never both at once).
+// sea. The theme chooser on the title screen picks one on any day, or Everyday, or Auto (by the date).
 let halloween, christmas, ROUTE;
 function setSeasons() {
   ({ halloween, christmas } = seasons(new Date(), location.search, { halloween: spookyChoice, christmas: merryChoice }));
@@ -34,8 +34,6 @@ function setSeasons() {
   dressUp(halloween ? "halloween" : christmas ? "christmas" : null);
   if (halloween) document.body.dataset.halloween = ""; else delete document.body.dataset.halloween;
   if (christmas) document.body.dataset.christmas = ""; else delete document.body.dataset.christmas;
-  $("spooky").setAttribute("aria-pressed", String(halloween));
-  $("merry").setAttribute("aria-pressed", String(christmas));
 }
 setSeasons();
 
@@ -481,12 +479,48 @@ function renderTitle() {
 }
 renderTitle();
 
-// The grown-ups' Halloween and Christmas switches, on the title screen only, so they never change
-// mid-game. Turning one on turns the other off.
-function flip(which) {
+// The grown-ups' theme chooser: one pick from Auto (goes by the date), Everyday, Halloween and Christmas.
+function themePicker(el, value, onPick) {
+  const opts = [...el.querySelectorAll("[data-theme]")];
+  const show = v => opts.forEach(b => {
+    const on = b.dataset.theme === v;
+    b.setAttribute("aria-checked", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  const pick = b => {
+    if (b.getAttribute("aria-checked") === "true") return;
+    // a pick beats ?halloween= and ?christmas= in the address from now on
+    const url = new URL(location.href);
+    url.searchParams.delete("halloween"); url.searchParams.delete("christmas");
+    history.replaceState(history.state, "", url);
+    show(b.dataset.theme); onPick(b.dataset.theme);
+  };
+  for (const type of ["pointerdown", "touchstart", "mousedown"]) el.addEventListener(type, e => e.stopPropagation());
+  el.addEventListener("click", e => {
+    e.stopPropagation();   // not a tap to start
+    const b = e.target.closest("[data-theme]");
+    if (b) pick(b);
+  });
+  el.addEventListener("keydown", e => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (e.key === " " || e.key === "Enter") e.stopPropagation();
+    if (!step) return;
+    e.preventDefault(); e.stopPropagation();
+    const i = opts.findIndex(b => b.getAttribute("aria-checked") === "true");
+    const b = opts[(i + step + opts.length) % opts.length];
+    pick(b); b.focus();
+  });
+  show(value);
+  return show;
+}
+// The two remembered choices (true, false or unset) as one theme, and back.
+const themeOf = (spooky, merry) => spooky === true ? "halloween" : merry === true ? "christmas"
+  : spooky === false || merry === false ? "everyday" : "auto";
+const choicesOf = theme => ({ auto: [null, null], everyday: [false, false], halloween: [true, false], christmas: [false, true] })[theme];
+// On the title screen only, so it never changes mid-game.
+themePicker($("theme-pick"), themeOf(spookyChoice, merryChoice), theme => {
   const was = here().id;
-  if (which === "halloween") { spookyChoice = !halloween; if (spookyChoice && christmas) merryChoice = false; }
-  else { merryChoice = !christmas; if (merryChoice && halloween) spookyChoice = false; }
+  [spookyChoice, merryChoice] = choicesOf(theme);
   setSeasons();
   if (place >= ROUTE.length || ROUTE[place].id !== was) {   // the spooky or Christmas sea is gone: back to the pond
     place = 0;
@@ -495,9 +529,7 @@ function flip(which) {
   }
   save();
   renderTitle();
-}
-$("spooky").addEventListener("click", e => { e.stopPropagation(); flip("halloween"); });   // not a tap to start
-$("merry").addEventListener("click", e => { e.stopPropagation(); flip("christmas"); });
+});
 
 let lock;
 async function wake() { try { lock = await navigator.wakeLock?.request("screen"); } catch {} }

@@ -174,30 +174,31 @@ test.describe("at Halloween", () => {
     await expect(page.getByRole("heading", { name: "The spooky sea" })).toBeVisible();
   });
 
-  test("the Halloween switch on the title screen turns it on and off, and is remembered", async ({ page }) => {
+  test("picking Halloween on the title screen turns it on on any day, and is remembered", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 4, 12, 10, 0));   // May
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: "Halloween" });
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    const pick = page.getByRole("radio", { name: "Halloween" });
+    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
     await expect(page.locator(".title .tag")).toBeHidden();
 
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await pick.click();
+    await expect(pick).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Auto" })).not.toBeChecked();
     await expect(page.locator(".title .tag")).toBeVisible();
-    await expect.poll(() => state(page)).toBe("title");   // the switch isn't a tap to start
+    await expect.poll(() => state(page)).toBe("title");   // picking isn't a tap to start
     await page.reload();
-    await expect(page.getByRole("button", { name: "Halloween" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("radio", { name: "Halloween" })).toBeChecked();
     await play(page);
     await expect(page.locator("#caption")).toHaveText("Happy Halloween! Let's go fishing! Tap the water.");
   });
 
-  test("switching Halloween off at the spooky sea takes the boat back to the pond", async ({ page }) => {
+  test("picking Everyday at the spooky sea takes the boat back to the pond", async ({ page }) => {
     await at(page, PLACES.length);
     await expect(page.locator("body")).toHaveAttribute("data-place", "spooky");
-    await page.goto("/");   // no address override, so the switch decides
+    await page.goto("/");   // no address override, so the chooser decides
     await page.clock.setFixedTime(new Date(2026, 9, 20, 10, 0));
     await page.reload();
-    await page.getByRole("button", { name: "Halloween" }).click();
+    await page.getByRole("radio", { name: "Everyday" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-place", "pond");
     await expect(page.locator("body")).not.toHaveAttribute("data-halloween");
     await play(page);
@@ -248,24 +249,34 @@ test.describe("at Christmas", () => {
     await expect(page.getByRole("heading", { name: "The Christmas sea" })).toBeVisible();
   });
 
-  test("the Christmas switch turns it on and off, is remembered, and turns Halloween off", async ({ page }) => {
+  test("the theme chooser picks one theme at a time, is remembered, and Auto goes back to the date", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 9, 20, 10, 0));   // October: Halloween by the date
     await page.goto("/");
-    const merry = page.getByRole("button", { name: "Christmas" }), spooky = page.getByRole("button", { name: "Halloween" });
-    await expect(merry).toHaveAttribute("aria-pressed", "false");
-    await expect(spooky).toHaveAttribute("aria-pressed", "true");
+    const radio = name => page.getByRole("radio", { name });
+    await expect(radio("Auto")).toBeChecked();
+    await expect(page.locator(".title .tag")).toBeVisible();
 
-    await merry.click();
-    await expect(merry).toHaveAttribute("aria-pressed", "true");
-    await expect(spooky).toHaveAttribute("aria-pressed", "false");
+    await radio("Christmas").click();
+    await expect(radio("Christmas")).toBeChecked();
+    await expect(radio("Auto")).not.toBeChecked();
     await expect(page.locator(".title .tag-xmas")).toBeVisible();
-    await expect.poll(() => state(page)).toBe("title");   // the switch isn't a tap to start
+    await expect(page.locator(".title .tag")).toBeHidden();
+    await expect.poll(() => state(page)).toBe("title");   // picking isn't a tap to start
     await page.reload();
-    await expect(page.getByRole("button", { name: "Christmas" })).toHaveAttribute("aria-pressed", "true");
+    await expect(radio("Christmas")).toBeChecked();
 
-    // and Halloween back on turns Christmas off
-    await page.getByRole("button", { name: "Halloween" }).click();
-    await expect(page.getByRole("button", { name: "Christmas" })).toHaveAttribute("aria-pressed", "false");
+    // the arrow keys move along the chooser
+    await radio("Christmas").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(radio("Halloween")).toBeChecked();
+    await page.keyboard.press("ArrowLeft");
+    await expect(radio("Everyday")).toBeChecked();
+    await expect(page.locator(".title .tag")).toBeHidden();
+    await expect(page.locator(".title .tag-xmas")).toBeHidden();
+    await expect.poll(() => state(page)).toBe("title");
+
+    await radio("Auto").click();
+    await expect(page.locator(".title .tag")).toBeVisible();
     await play(page);
     await expect(page.locator("#caption")).toHaveText("Happy Halloween! Let's go fishing! Tap the water.");
   });
@@ -273,8 +284,9 @@ test.describe("at Christmas", () => {
   test("it comes by itself in December", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 11, 12, 10, 0));
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Christmas" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
     await expect(page.locator("body")).toHaveAttribute("data-christmas", "");
+    await expect(page.locator(".title .tag-xmas")).toBeVisible();
   });
 });
 
