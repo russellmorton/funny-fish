@@ -144,11 +144,26 @@ body[data-christmas] .play { background: #e8473f; }
 @media (prefers-reduced-motion: reduce) {
   .title h1 span, .play, .bucket li, .sticker { animation: none !important; }
 }
-/* Back to Toy Box */
-.toybox-link { display: inline-flex; align-items: center; gap: 8px; padding: 5px 16px 5px 10px; background: #fff; color: #1d2b4f; border: 3px solid #1d2b4f; border-radius: 999px; box-shadow: 0 4px 0 #1d2b4f; font: inherit; font-weight: 800; font-size: 1.05rem; line-height: 1.2; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.toybox-link svg { width: 26px; height: 26px; flex: none; }
-.toybox-link:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d2b4f; }
-.toybox-link:focus-visible { outline: 4px solid #2e8ae6; outline-offset: 3px; }
+/* Back to Toy Box: always in the top-left corner */
+.toybox-corner {
+  position: fixed; z-index: 1000;
+  top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 16px);
+  width: 44px; height: 44px; border-radius: 50%; box-sizing: border-box;
+  display: grid; place-items: center; text-decoration: none; touch-action: manipulation;
+  background: rgba(255,255,255,.92); box-shadow: 0 3px 0 rgba(29,43,79,.2); cursor: pointer;
+}
+.toybox-corner svg { width: 26px; height: 26px; }
+.toybox-corner:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(29,43,79,.2); }
+.toybox-corner:focus-visible { outline: 4px solid #2e8ae6; outline-offset: 3px; }
+.hud { padding-left: calc(env(safe-area-inset-left, 0px) + 70px); }
+@media (max-width: 560px) {
+  /* phones: a little smaller, like the other buttons, so the bucket and buttons still fit beside it */
+  .toybox-corner { width: 40px; height: 40px; left: calc(env(safe-area-inset-left, 0px) + 10px); }
+  .toybox-corner svg { width: 24px; height: 24px; }
+  .hud { padding-left: calc(env(safe-area-inset-left, 0px) + 58px); padding-right: 10px; }
+  :root { --slot: 26px; }
+}
+@media (max-width: 400px) { :root { --slot: 24px; } }
 </style>
 </head>
 <body>
@@ -191,7 +206,6 @@ body[data-christmas] .play { background: #e8473f; }
     Christmas <span class="knob" aria-hidden="true"></span>
   </button>
   </div>
-  <a class="toybox-link" id="toybox" href="https://toybox-games.vercel.app" aria-label="Back to Toy Box"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#1d2b4f" stroke-width="2.2" stroke-linejoin="round"><path d="M4 13h24v15H4z" fill="#ff5a6e"/><path d="M3 8h26v5H3z" fill="#2e8ae6"/></g><circle cx="16" cy="20" r="3" fill="#ffd93b" stroke="#1d2b4f" stroke-width="1.8"/></svg>Toy Box</a>
 </div>
 
 <div class="book" id="book" role="dialog" aria-modal="true" aria-labelledby="book-title" hidden>
@@ -204,6 +218,8 @@ body[data-christmas] .play { background: #e8473f; }
     <div id="book-pages"></div>
   </div>
 </div>
+
+<a class="toybox-corner" id="toybox" href="https://toybox-games.vercel.app" aria-label="Back to Toy Box" title="Toy Box"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#1d2b4f" stroke-width="2.2" stroke-linejoin="round"><path d="M4 13h24v15H4z" fill="#ff5a6e"/><path d="M3 8h26v5H3z" fill="#2e8ae6"/></g><circle cx="16" cy="20" r="3" fill="#ffd93b" stroke="#1d2b4f" stroke-width="1.8"/></svg></a>
 
 <script type="module" src="src/game.js"></script>
 <script type="module" src="src/analytics.js"></script>
