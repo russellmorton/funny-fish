@@ -152,6 +152,10 @@ body[data-christmas] .play { background: #e8473f; }
   :root { --slot: 26px; }
 }
 @media (max-width: 400px) { :root { --slot: 24px; } }
+/* Narrow phones: the grown-ups' buttons (theme, book, sound, full screen) go two by two, so the bucket still fits */
+@media (max-width: 430px) {
+  .btns { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; }
+}
 /* Theme chooser (start screen): one pick from Auto (by the date), Everyday, Halloween and Christmas */
 .theme-pick { display: inline-flex; gap: 2px; padding: 4px; max-width: 100%; box-sizing: border-box; background: #fff; border: 3px solid #1d2b4f; border-radius: 999px; box-shadow: 0 4px 0 #1d2b4f; }
 .theme-pick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 66px; min-height: 54px; margin: 0; padding: 4px 8px 3px; border: 0; border-radius: 999px; background: none; color: #1d2b4f; font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1.1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -160,6 +164,18 @@ body[data-christmas] .play { background: #e8473f; }
 .theme-pick button:focus-visible { outline: 3px solid #2e8ae6; outline-offset: 2px; }
 @media (max-width: 380px) { .theme-pick button { min-width: 58px; padding-inline: 5px; font-size: 12px; } }
 .title .theme-pick { margin-top: 1vh; }
+/* Theme button (top right, while playing): opens the same theme chooser in a pop-up so grown-ups can switch mid-game */
+#theme-btn svg { width: 28px; height: 28px; }
+#theme-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 3px #1d2b4f; }
+.theme-pop {
+  position: fixed; z-index: 20;
+  top: calc(env(safe-area-inset-top, 0px) + 66px); right: calc(env(safe-area-inset-right, 0px) + 8px);
+  max-width: calc(100vw - 16px); box-sizing: border-box; padding: 6px 10px 12px; text-align: center;
+  background: #fff; border: 3px solid #1d2b4f; border-radius: 22px; box-shadow: 0 6px 0 rgba(0,0,0,.18);
+}
+.theme-pop-title { margin: 0 0 6px; font-weight: 800; font-size: 15px; color: #1d2b4f; }
+.theme-pop .theme-pick, .theme-pop #theme-pick { margin: 0; box-shadow: none; }
+@media (max-width: 430px) { .theme-pop { top: calc(env(safe-area-inset-top, 0px) + 104px); } }
 </style>
 </head>
 <body>
@@ -171,6 +187,7 @@ body[data-christmas] .play { background: #e8473f; }
     <ol class="slots" id="bucket" aria-label="Bucket"><li></li><li></li><li></li><li></li><li></li></ol>
   </div>
   <div class="btns">
+    <button class="icon-btn" id="theme-btn" aria-label="Theme" title="Theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-pop" hidden></button>
     <button class="icon-btn" id="book-btn" aria-label="Fish book">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5c3-1.3 6-1.3 9 1v14c-3-2.3-6-2.3-9-1z" fill="#ffd23f"/><path d="M21 5c-3-1.3-6-1.3-9 1v14c3-2.3 6-2.3 9-1z" fill="#ffd23f"/><path d="M14.5 11.5q2-2 4 0q-2 2-4 0z" fill="currentColor" stroke-width="1.6"/></svg>
     </button>
@@ -182,6 +199,7 @@ body[data-christmas] .play { background: #e8473f; }
     </button>
   </div>
 </header>
+<div class="theme-pop" id="theme-pop" hidden><p class="theme-pop-title" aria-hidden="true">Theme</p></div>
 
 <p class="caption" id="caption" aria-live="polite"></p>
 
