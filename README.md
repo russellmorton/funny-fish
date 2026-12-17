@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/russellmorton/funny-fish/actions/workflows/test.yml/badge.svg)](https://github.com/russellmorton/funny-fish/actions/workflows/test.yml)
 
+![Funny Fish: a bear in a little red boat reels in silly fish](docs/demo.gif)
+
 **Play it: https://funny-fish.vercel.app**
 
 A fishing adventure for toddlers. A bear in a rain hat sits in a little red boat. Tap anywhere in the water and the hook drops there. The nearest fish always swims over and bites, so every tap catches something. The catch is reeled up and does something silly: a pufferfish puffs up, a starfish spins, a crab snaps its claws, an old boot gets stink lines. Its name is spoken and it goes in the bucket.
